@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive, high-performance multiple-choice quiz application featuring customizable timers, lifelines, audio effects, and detailed result analytics.">
+  <title>QuizMaster - Modern Interactive Quiz App</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+      <div class="brand-logo" id="brandLogo" title="Back to Home">
+        <div class="brand-icon">⚡</div>
+        <span>QuizMaster</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound Effects">🔊</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">🌙</button>
+        <button class="icon-btn" id="leaderboardBtn" title="View High Scores">🏆</button>
+        <button class="icon-btn" id="customQuizBtn" title="Create Custom Quiz">✏️</button>
+      </div>
+    </header>
+
+    <!-- MAIN CARD CONTAINER -->
+    <main class="quiz-card">
+
+      <!-- ================= 1. START / SETUP VIEW ================= -->
+      <section class="view-section active" id="startView">
+        <div class="hero-banner">
+          <h1 class="hero-title">Test Your Knowledge</h1>
+          <p class="hero-subtitle">Select your favorite topic, customize the challenge rules, and beat your high score!</p>
+        </div>
+
+        <div class="section-label">1. Select Category</div>
+        <div class="category-grid" id="categoryGrid">
+          <!-- Dynamically populated from questions.js -->
+        </div>
+
+        <div class="section-label">2. Quiz Options</div>
+        <div class="config-row">
+          <div class="config-group">
+            <label class="form-label">Difficulty Level</label>
+            <div class="segmented-control" id="difficultySelector">
+              <button class="segment-btn selected" data-value="all">All</button>
+              <button class="segment-btn" data-value="easy">Easy</button>
+              <button class="segment-btn" data-value="medium">Med</button>
+              <button class="segment-btn" data-value="hard">Hard</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <label class="form-label">Timer per Question</label>
+            <div class="segmented-control" id="timerSelector">
+              <button class="segment-btn" data-value="10">10s</button>
+              <button class="segment-btn selected" data-value="15">15s</button>
+              <button class="segment-btn" data-value="30">30s</button>
+              <button class="segment-btn" data-value="0">Off</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="startQuizBtn">
+          <span>Start Quiz</span>
+          <span style="font-size: 1.2rem;">➔</span>
+        </button>
+      </section>
+
+      <!-- ================= 2. GAMEPLAY VIEW ================= -->
+      <section class="view-section" id="gameView">
+        <!-- Top Status Bar -->
+        <div class="game-topbar">
+          <div class="progress-info">
+            <span class="question-count" id="questionCounter">Question 1 of 10</span>
+            <span class="score-tag" id="liveScoreTag">Score: 0 pts</span>
+          </div>
+
+          <!-- Circular SVG Countdown Timer -->
+          <div class="timer-container" id="timerContainer">
+            <svg class="timer-svg" viewBox="0 0 50 50">
+              <circle class="timer-bg" cx="25" cy="25" r="22"></circle>
+              <circle class="timer-bar" id="timerBar" cx="25" cy="25" r="22"></circle>
+            </svg>
+            <span class="timer-number" id="timerSeconds">15</span>
+          </div>
+        </div>
+
+        <!-- Overall Progress Fill Line -->
+        <div class="overall-progress-bar">
+          <div class="overall-progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Lifelines Row -->
+        <div class="lifelines-bar">
+          <button class="lifeline-btn" id="lifeline5050" title="Remove 2 wrong choices">
+            <span>🌓</span> <span>50:50</span>
+          </button>
+          <button class="lifeline-btn" id="lifelineTime" title="Add 10 extra seconds">
+            <span>⏳</span> <span>+10s Time</span>
+          </button>
+          <button class="lifeline-btn" id="lifelineSkip" title="Skip question without penalty">
+            <span>⏭️</span> <span>Skip</span>
+          </button>
+        </div>
+
+        <!-- Question Text -->
+        <h2 class="question-text" id="questionText">Question loading...</h2>
+
+        <!-- Options Grid -->
+        <div class="options-list" id="optionsList">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Explanation Box -->
+        <div class="explanation-box" id="explanationBox">
+          <div class="explanation-title">💡 Explanation</div>
+          <div class="explanation-text" id="explanationText"></div>
+        </div>
+
+        <!-- Gameplay Footer Button -->
+        <div class="game-footer">
+          <button class="btn-primary" id="nextQuestionBtn" style="display: none; width: auto; padding: 12px 24px;">
+            <span>Next Question</span> <span>➔</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 3. RESULTS VIEW ================= -->
+      <section class="view-section" id="resultsView">
+        <div class="results-header">
+          <div class="results-badge" id="rankBadge">🏆 Mastermind</div>
+          <h2 class="results-title" id="resultsTitle">Quiz Complete!</h2>
+          <p style="color: var(--text-muted);" id="resultsSubtitle">Here is how you performed:</p>
+        </div>
+
+        <!-- Analytics Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="finalScoreVal">0</span>
+            <span class="stat-label">Total Points</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="accuracyVal">0%</span>
+            <span class="stat-label">Accuracy</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="timeVal">0s</span>
+            <span class="stat-label">Total Time</span>
+          </div>
+        </div>
+
+        <!-- Detailed Review List -->
+        <div class="review-section-title">
+          <span>Question Review</span>
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;" id="reviewCountTag">0 / 0 correct</span>
+        </div>
+        <div class="review-list" id="reviewList">
+          <!-- Dynamically rendered review entries -->
+        </div>
+
+        <!-- Result Action CTAs -->
+        <div class="results-actions">
+          <button class="btn-primary" id="restartQuizBtn">
+            <span>Play Again</span> <span>🔄</span>
+          </button>
+          <button class="btn-secondary" id="changeConfigBtn">
+            <span>Change Options</span>
+          </button>
+          <button class="btn-secondary" id="shareResultBtn" title="Copy score card to clipboard">
+            <span>Share Result</span> <span>📋</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODAL: LEADERBOARD ================= -->
+  <div class="modal-backdrop" id="leaderboardModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🏆 Hall of Fame</h3>
+        <button class="icon-btn" id="closeLeaderboardBtn">✕</button>
+      </div>
+      <div class="leaderboard-list" id="leaderboardList">
+        <!-- Dynamically rendered -->
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn-secondary" id="clearLeaderboardBtn" style="font-size: 0.85rem;">Clear Leaderboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CUSTOM QUIZ CREATOR ================= -->
+  <div class="modal-backdrop" id="customQuizModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">✏️ Add Custom Question</h3>
+        <button class="icon-btn" id="closeCustomQuizBtn">✕</button>
+      </div>
+
+      <form id="customQuestionForm">
+        <div class="form-group">
+          <label class="form-label">Question Text</label>
+          <input type="text" class="form-input" id="customQText" placeholder="e.g. What does CSS stand for?" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select class="form-select" id="customQCategory">
+            <option value="tech">Web Dev & Tech</option>
+            <option value="science">Science & Space</option>
+            <option value="history">History & World</option>
+            <option value="pop">Pop Culture & Media</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Option 1 (A)</label>
+          <input type="text" class="form-input" id="customOpt0" placeholder="Option A text" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Option 2 (B)</label>
+          <input type="text" class="form-input" id="customOpt1" placeholder="Option B text" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Option 3 (C)</label>
+          <input type="text" class="form-input" id="customOpt2" placeholder="Option C text" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Option 4 (D)</label>
+          <input type="text" class="form-input" id="customOpt3" placeholder="Option D text" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Correct Option</label>
+          <select class="form-select" id="customCorrectIndex">
+            <option value="0">Option 1 (A)</option>
+            <option value="1">Option 2 (B)</option>
+            <option value="2">Option 3 (C)</option>
+            <option value="3">Option 4 (D)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Explanation</label>
+          <textarea class="form-textarea" id="customExplanation" rows="2" placeholder="Explain why this answer is correct..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 10px;">Save Question</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="questions.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
